@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+
+# Production build output
+dist/
+dist-ssr/
+
+# TypeScript incremental cache
+*.tsbuildinfo
+
+# Local environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Logs & temporary files
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.tmp
+*.temp
+
+# OS & editor caches
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Duplicate Blender auto-backups (master .blend files remain tracked)
+blender/*.blend1
+blender/*.blend2
+
+# Local QA screenshot archive (104.9 MB; preserved locally & in D:\DLUMI_Backups\)
+qa-screenshots/
+
+# Browser automation caches
+.cache/
+playwright-report/
+test-results/

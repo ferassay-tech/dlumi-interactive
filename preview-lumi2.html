@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LUMI (2).glb — Isolated Inspection Preview</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: linear-gradient(180deg, #dbeefa 0%, #c6e3f6 100%);
+        font-family: system-ui, -apple-system, sans-serif;
+        color: #142d42;
+      }
+      #hud {
+        position: fixed;
+        top: 14px;
+        left: 14px;
+        right: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+        pointer-events: none;
+        z-index: 10;
+      }
+      .pill {
+        pointer-events: auto;
+        background: rgba(255, 255, 255, 0.86);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-size: 12px;
+        font-weight: 600;
+        box-shadow: 0 8px 24px -10px rgba(20, 45, 66, 0.18);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      button {
+        border: 1px solid rgba(20, 45, 66, 0.14);
+        background: #fff;
+        color: #142d42;
+        border-radius: 999px;
+        padding: 5px 11px;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:hover, button.active {
+        background: #142d42;
+        color: #fff;
+        border-color: #142d42;
+      }
+      #status {
+        position: fixed;
+        bottom: 14px;
+        left: 14px;
+        font-size: 11px;
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.86);
+        border-radius: 14px;
+        padding: 8px 12px;
+        box-shadow: 0 8px 24px -10px rgba(20, 45, 66, 0.18);
+        max-width: 520px;
+        line-height: 1.4;
+      }
+      #canvas-wrap {
+        width: 100vw;
+        height: 100vh;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="hud">
+      <div class="pill">
+        <span>Isolated Preview: <code>public/models/lumi (2).glb</code></span>
+      </div>
+      <div class="pill" id="views">
+        <button data-view="front" class="active">Front (+Z)</button>
+        <button data-view="back">Back (-Z)</button>
+        <button data-view="left">Left (-X)</button>
+        <button data-view="right">Right (+X)</button>
+        <button data-view="q34">3/4 Front</button>
+        <button data-view="top">Top (+Y)</button>
+        <button data-view="closeup">Close-up</button>
+        <button id="wireToggle">Wireframe</button>
+      </div>
+    </div>
+    <div id="status">Loading GLB model...</div>
+    <div id="canvas-wrap"></div>
+
+    <script type="module">
+      import * as THREE from 'three';
+      import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+      import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+      import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+
+      const wrap = document.getElementById('canvas-wrap');
+      const status = document.getElementById('status');
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.01, 50);
+      camera.position.set(0, 0.25, 2.35);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      wrap.appendChild(renderer.domElement);
+
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+      const hemi = new THREE.HemisphereLight(0xf6fbff, 0xbfdcf0, 1.1);
+      scene.add(hemi);
+      const key = new THREE.DirectionalLight(0xfff9f2, 1.5);
+      key.position.set(3, 4, 4);
+      scene.add(key);
+      const fill = new THREE.DirectionalLight(0xcbe8ff, 0.8);
+      fill.position.set(-4, 2, 2);
+      scene.add(fill);
+      const rim = new THREE.DirectionalLight(0xffffff, 1.1);
+      rim.position.set(-1, 3, -4);
+      scene.add(rim);
+
+      const grid = new THREE.GridHelper(3, 12, 0x5ba9e8, 0xa8d1ec);
+      grid.position.y = -0.32;
+      scene.add(grid);
+
+      const axes = new THREE.AxesHelper(0.6);
+      scene.add(axes);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.target.set(0, 0, 0);
+
+      let loadedModel = null;
+      let wireOn = false;
+      let center = new THREE.Vector3();
+      let radius = 1;
+
+      function setView(name) {
+        const d = Math.max(radius * 2.25, 0.8);
+        const c = center;
+        if (name === 'front') camera.position.set(c.x, c.y + radius * 0.08, c.z + d);
+        else if (name === 'back') camera.position.set(c.x, c.y + radius * 0.08, c.z - d);
+        else if (name === 'left') camera.position.set(c.x - d, c.y + radius * 0.08, c.z);
+        else if (name === 'right') camera.position.set(c.x + d, c.y + radius * 0.08, c.z);
+        else if (name === 'q34') camera.position.set(c.x + d * 0.65, c.y + d * 0.25, c.z + d * 0.72);
+        else if (name === 'top') camera.position.set(c.x, c.y + d * 1.1, c.z + 0.05);
+        else if (name === 'closeup') camera.position.set(c.x - radius * 0.45, c.y + radius * 0.06, c.z + d * 0.46);
+        controls.target.copy(name === 'closeup' ? new THREE.Vector3(c.x - radius * 0.55, c.y, c.z) : c);
+        controls.update();
+        document.querySelectorAll('#views button[data-view]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.view === name);
+        });
+      }
+
+      document.querySelectorAll('#views button[data-view]').forEach((btn) => {
+        btn.addEventListener('click', () => setView(btn.dataset.view));
+      });
+      document.getElementById('wireToggle').addEventListener('click', (e) => {
+        wireOn = !wireOn;
+        e.currentTarget.classList.toggle('active', wireOn);
+        if (loadedModel) {
+          loadedModel.traverse((o) => {
+            if (o.isMesh && o.material) {
+              o.material.wireframe = wireOn;
+              o.material.needsUpdate = true;
+            }
+          });
+        }
+      });
+
+      const loader = new GLTFLoader();
+      loader.load(
+        '/models/lumi%20(2).glb',
+        (gltf) => {
+          loadedModel = gltf.scene;
+          scene.add(loadedModel);
+
+          const box = new THREE.Box3().setFromObject(loadedModel);
+          const size = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+          grid.position.y = box.min.y;
+          const sphere = new THREE.Sphere();
+          box.getBoundingSphere(sphere);
+          radius = sphere.radius;
+
+          let meshes = 0, tris = 0;
+          loadedModel.traverse((o) => {
+            if (o.isMesh) {
+              meshes++;
+              const g = o.geometry;
+              tris += g.index ? g.index.count / 3 : g.attributes.position.count / 3;
+            }
+          });
+
+          status.innerHTML =
+            `Loaded <b>lumi (2).glb</b> · Meshes: <b>${meshes}</b> · Triangles: <b>${Math.round(tris).toLocaleString()}</b> · ` +
+            `Size (W×H×D): <b>${size.x.toFixed(3)} × ${size.y.toFixed(3)} × ${size.z.toFixed(3)}</b> · ` +
+            `Anims: <b>${gltf.animations.length}</b> · Skins: <b>0</b>`;
+
+          setView('front');
+        },
+        undefined,
+        (err) => {
+          status.textContent = 'Failed to load GLB: ' + err.message;
+          console.error(err);
+        }
+      );
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      animate();
+    </script>
+  </body>
+</html>
