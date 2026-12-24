@@ -1,9 +1,9 @@
 # DLUMI Interactive — Final Checkpoint SHA-256 Manifest
-# Generated: 2026-12-23T21:33+02:00
+# Generated: 2026-12-24 (Phase 10 — v6.2f Promoted Official Hero)
 # Project Root: D:\DLUMI Interactive
-# Git Repository: NONE (no .git directory present)
-# Active Default Hero: lumi-meshy-v62e.glb (DEFAULT_LUMI_CHARACTER = 'meshy-v62e')
-# Experimental Preview: lumi-meshy-v62f.glb (?character=meshy-v62f — NOT promoted)
+# Git Repository: https://github.com/ferassay-tech/dlumi-interactive (PRIVATE, branch main)
+# Official Default Hero: lumi-meshy-v62f.glb (DEFAULT_LUMI_CHARACTER = 'meshy-v62f')
+# Preserved Rollback Model: lumi-meshy-v62e.glb (?character=meshy-v62e)
 
 # --- GLB MODELS (public/models/) ---
 94F330491FB78F1A91CC3591E03E03EEC659B6BD39AD9B836E17F4F73D218F2E  11630308  public/models/lumi (2).glb
@@ -23,7 +23,7 @@ E24A9E0F10F13E1F3C81AC4D9A08275B25ED979548D6424F100005F15BAA5D21    868084  publ
 0C76B32CEEE26D50197B451303017CA05F6FF5B132106A60DFBD97BF4824DCA5   1381404  public/models/lumi.glb
 
 # --- CRITICAL SOURCE & CONFIG FILES ---
-4DBCAD17924229AEB6FC5740A8A275B2024C62E72E2BC99ADC694C3A75013239      2862  src/config/lumiCharacter.ts
+E4205AC186E4360CC2FBA444800E3BE4A882082EA45B92FA2505CE429A40BA15      2932  src/config/lumiCharacter.ts
 2441BD6002CD01E69B87B094BFB58876F2D31CAECEDE14659D2891EA5D0D49A9     19486  src/components/character/LumiController.tsx
 65908BEC6FBB6D32D2814019492EF81DD427E54C14449D2FB9626C6FDEECE6B7     49826  src/components/character/LumiMeshyV62Model.tsx
 EC5B63ECA91E1689C7ACBEB448376D88FA3757DA51153B9DE80CC537F97C5708      6148  src/components/character/LumiModel.tsx

@@ -25,21 +25,22 @@ export const LUMI_ENGINE_MODEL_URLS: Record<
 };
 
 /**
- * PHASE 7.5 SINGLE-POINT FEATURE SWITCH
- * -------------------------------------
- * Active default: `'meshy-v62e'` (approved polished rear neck, cleaned AO stripe,
- * and natural convex upper-back fullness).
+ * PHASE 10 SINGLE-POINT FEATURE SWITCH
+ * ------------------------------------
+ * Active default: `'meshy-v62f'` (official promoted Hero: polished rear neck,
+ * cleaned AO stripe, rounded rear-torso/rump silhouette, Phase 8.4 paw lifts,
+ * and Phase 9.1 rotation-locked `LumiGroundShadow`).
  *
- * Instant runtime rollback options (no rebuild required):
- *   - `/?character=meshy-v62f`     (or `v62f` — experimental rear silhouette preview, NOT default!)
- *   - `/?character=meshy-v62e`     (or `v62e` — active default)
+ * Instant runtime rollback & comparison options (no rebuild required):
+ *   - `/?character=meshy-v62f`     (or `v62f` — active default)
+ *   - `/?character=meshy-v62e`     (or `v62e` — preserved rollback model)
  *   - `/?character=meshy-v62`      (or `v62` / `meshy`)
  *   - `/?character=procedural-v21` (or `procedural` / `v21`)
  *
  * Build-time override (`.env` / CI):
  *   - `VITE_LUMI_CHARACTER=meshy-v62f | meshy-v62e | meshy-v62 | procedural-v21`
  */
-export const DEFAULT_LUMI_CHARACTER: LumiCharacterEngine = 'meshy-v62e';
+export const DEFAULT_LUMI_CHARACTER: LumiCharacterEngine = 'meshy-v62f';
 
 function parseEngineToken(raw: string | null | undefined): LumiCharacterEngine | null {
   const token = raw?.toLowerCase().trim();

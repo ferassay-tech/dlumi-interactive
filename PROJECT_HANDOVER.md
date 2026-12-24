@@ -1,11 +1,11 @@
 # DLUMI Interactive — Project Handover & Full Technical Checkpoint
 
-**Checkpoint Date:** 2026-12-23 (`21:33 +02:00`)  
+**Checkpoint Date:** 2026-12-24  
 **Project Root:** `D:\DLUMI Interactive`  
 **Stack:** React 18 · TypeScript · Vite `6.4.6` · Three.js · React Three Fiber · `@react-three/drei` · GSAP · Tailwind CSS  
-**Local Tools:** Portable Blender `5.3.1` (`D:\tools\blender-5.3.1\blender.exe`)  
-**Git Status:** **No Git repository** (`.git` does not exist in `D:\DLUMI Interactive`).  
-**Deployment Status:** Local only. No commits, pushes, or deployments have been made.
+**Local Tools:** Portable Blender `5.3.1` (`D:\tools\blender-5.3.1\blender.exe`) · Git `2.55.0` · Git LFS `3.7.1` · GitHub CLI `2.106.0`  
+**Git Status:** Connected to private GitHub repo `https://github.com/ferassay-tech/dlumi-interactive` (branch `main`, baseline `b26d4d0`, Phase 10 promotion committed & pushed).  
+**Deployment Status:** Local + private GitHub only. No production deployment has been made.
 
 ---
 
@@ -15,8 +15,8 @@
 |---|---|
 | Project Directory | `D:\DLUMI Interactive` |
 | Active LUMI Dev Server | **Port `5174`** (`npm run dev -- --host 127.0.0.1 --port 5174 --strictPort`, PID `12984`) |
-| Experimental Preview URL | `http://127.0.0.1:5174/?character=meshy-v62f` |
-| Default Hero URL | `http://127.0.0.1:5174/` (serves `meshy-v62e`) |
+| Default Official Hero URL | `http://127.0.0.1:5174/` (serves **`meshy-v62f`**) |
+| Rollback Comparison URL | `http://127.0.0.1:5174/?character=meshy-v62e` (serves preserved `meshy-v62e`) |
 | Other User Project Port | **Port `5173`** — **DO NOT STOP, RESTART, OR MODIFY** |
 | Occupied Neighbor Port | Port `5175` was observed occupied during port scan; `5176–5180` were free |
 
@@ -26,17 +26,18 @@
 
 ## 2. Model Versions & Feature Switch
 
-Character selection is centralized in [lumiCharacter.ts](file:///d:/DLUMI%20Interactive/src/config/lumiCharacter.ts):
+Character selection is centralized in [lumiCharacter.ts](file:///d:/DLUMI%20Interactive/src/config/lumiCharacter.ts) (SHA-256 `E4205AC186E4360CC2FBA444800E3BE4A882082EA45B92FA2505CE429A40BA15`):
 
-- **Active Default Hero:** **`lumi-meshy-v62e.glb`** (`868,080` bytes / `0.83 MB`, SHA-256 `59BB0DA41B9197AEB7C0CABD130FB554349F2E5CD618931FC7066A8C114537D3`)
-  - `DEFAULT_LUMI_CHARACTER = 'meshy-v62e'`
-- **Experimental Improved Candidate (NOT promoted):** **`lumi-meshy-v62f.glb`** (`868,084` bytes / `0.83 MB`, SHA-256 `E24A9E0F10F13E1F3C81AC4D9A08275B25ED979548D6424F100005F15BAA5D21`)
-  - Opt-in URL: `?character=meshy-v62f` (or `?character=v62f`)
+- **Official Default Hero (Promoted Phase 10):** **`lumi-meshy-v62f.glb`** (`868,084` bytes / `0.83 MB`, SHA-256 `E24A9E0F10F13E1F3C81AC4D9A08275B25ED979548D6424F100005F15BAA5D21`)
+  - `DEFAULT_LUMI_CHARACTER = 'meshy-v62f'`
+  - Loaded automatically at `/`.
   - Build-time override: `VITE_LUMI_CHARACTER=meshy-v62f`
-  - **Status:** Visually inspected & contact-shadow corrected. **Awaiting explicit user approval before promotion.**
-- **Rollback / Fallback Options (all preserved intact):**
-  - `?character=meshy-v62` → `public/models/lumi-meshy-v62.glb`
-  - `?character=procedural-v21` → [LumiModel.tsx](file:///d:/DLUMI%20Interactive/src/components/character/LumiModel.tsx) (also automatic WebGL / GLB-load failure fallback via [CharacterFallbackBoundary.tsx](file:///d:/DLUMI%20Interactive/src/components/character/CharacterFallbackBoundary.tsx))
+- **Preserved Rollback Model:** **`lumi-meshy-v62e.glb`** (`868,080` bytes / `0.83 MB`, SHA-256 `59BB0DA41B9197AEB7C0CABD130FB554349F2E5CD618931FC7066A8C114537D3`)
+  - Instant URL rollback: `/?character=meshy-v62e` (or `?character=v62e`)
+  - Preserved untouched both locally and in Git LFS.
+- **Additional Rollback / Fallback Options (all preserved intact):**
+  - `/?character=meshy-v62` → `public/models/lumi-meshy-v62.glb`
+  - `/?character=procedural-v21` → [LumiModel.tsx](file:///d:/DLUMI%20Interactive/src/components/character/LumiModel.tsx) (also automatic WebGL / GLB-load failure fallback via [CharacterFallbackBoundary.tsx](file:///d:/DLUMI%20Interactive/src/components/character/CharacterFallbackBoundary.tsx))
   - Dev-only fallback test flag: `/?testFallback=1`
 - **All Preserved Historical GLBs (`public/models/`):**
   - `lumi.glb` (original procedural v2.1), `lumi-v1-backup.glb`, `lumi (2).glb` (raw Meshy source), `lumi-meshy-single.glb`, `lumi-meshy-single-opt.glb`, `lumi-meshy-v6.glb`, `lumi-meshy-v62.glb`, `lumi-meshy-v62b.glb`, `lumi-meshy-v62c.glb`, `lumi-meshy-v62d.glb`, `lumi-meshy-v62e.glb`, `lumi-meshy-v62f.glb`, `lumi-meshy-v63-blender.glb`, `lumi-meshy-v63-final.glb`, `lumi-meshy-v63d.glb`. Full hashes are recorded in [CHECKPOINT_SHA256_MANIFEST.txt](file:///d:/DLUMI%20Interactive/CHECKPOINT_SHA256_MANIFEST.txt).
@@ -103,17 +104,26 @@ Character selection is centralized in [lumiCharacter.ts](file:///d:/DLUMI%20Inte
 - **Performance Impact:** Tree-shook `ContactShadows`, `HorizontalBlurShader`, and `VerticalBlurShader` out of the `r3f` chunk (`416.24 kB → 412.10 kB`, net `-0.66 kB` gzipped bundle). Eliminated 2 `WebGLRenderTarget` allocations and extra depth/blur passes; 0 extra scene passes per frame, 0 flicker.
 - **Evidence:** `qa-screenshots/phase91_shadow/` (`before_180_direct_rear.png` vs `after_180_direct_rear.png`, `before_240_opposite_rear3q.png` vs `after_240_opposite_rear3q.png`).
 
+### Phase 10 — Promote `lumi-meshy-v62f.glb` as Official Default Hero
+- **Report:** [PHASE10_PROMOTION_REPORT.md](file:///d:/DLUMI%20Interactive/PHASE10_PROMOTION_REPORT.md)
+- **Modified File:** [lumiCharacter.ts](file:///d:/DLUMI%20Interactive/src/config/lumiCharacter.ts) (changed `DEFAULT_LUMI_CHARACTER` from `'meshy-v62e'` to `'meshy-v62f'`; SHA-256 `E4205AC1...BA15`).
+- **Preserved:** `lumi-meshy-v62e.glb` untouched and selectable via `/?character=meshy-v62e`; both `v6.2e` and `v6.2f` preserved in Git LFS.
+- **Verification:** `tsc -b` (`0` errors), `vite build` (`index-D4180g8F.js`: `172.41 kB` / `57.35 kB` gz), HTTP `200` on port `5174` for `/`, `/models/lumi-meshy-v62f.glb`, `/models/lumi-meshy-v62e.glb`, plus manual user browser inspection and explicit approval.
+- **Backups:** `D:\DLUMI_Backups\PrePhase10_Promotion\2026-12-24\` and `D:\DLUMI_Backups\PostPhase10_Promotion\2026-12-24_v62f_Hero\`.
+
 ---
 
 ## 5. Backups Inventory (`D:\DLUMI_Backups\`)
 
-### Key Phase 9 & 9.1 Backups (All Verified Against `SHA256_MANIFEST.txt`)
+### Key Phase 9, 9.1 & 10 Backups (All Verified Against `SHA256_MANIFEST.txt`)
 | Backup Directory | Status | Files | Manifest | Notes |
 |---|---|---|---|---|
 | `D:\DLUMI_Backups\PrePhase9_RearSilhouette\2026-12-23\` | **INCOMPLETE / SUPERSEDED** | 1 | No | Interrupted copy during restart (`lumi-meshy-v62e.glb` hash `91687547...`, does NOT match valid `59BB0DA4...`). Left untouched for audit trail — **do not restore from this folder.** |
 | `D:\DLUMI_Backups\PrePhase9_RearSilhouette\2026-12-23_Verified\` | **VERIFIED (`3/3`)** | 4 | Yes | Clean pre-sculpt backup (`lumi-meshy-v62e.glb` `59BB0DA4...`, `lumiCharacter.ts` `A784EAD1...`, `LumiMeshyV62Model.tsx` `65908BEC...`). |
 | `D:\DLUMI_Backups\PostPhase9_RearSilhouette\2026-12-23_v62f\` | **VERIFIED (`10/10`)** | 11 | Yes | `lumi-meshy-v62f.glb`, updated `lumiCharacter.ts`, `build-meshy-v62f.py`, `PHASE9_REAR_SILHOUETTE_REPORT.md`, and 6 key PNGs. |
 | `D:\DLUMI_Backups\PostPhase91_Shadow\2026-12-23_Phase91\` | **VERIFIED (`6/6`)** | 7 | Yes | `LumiController.tsx` (`2441BD60...`), `PHASE91_SHADOW_REPORT.md`, and 4 before/after shadow PNGs. |
+| `D:\DLUMI_Backups\PrePhase10_Promotion\2026-12-24\` | **VERIFIED (`1/1`)** | 1 | No | Pre-promotion `lumiCharacter.ts` (`4DBCAD17...`). |
+| `D:\DLUMI_Backups\PostPhase10_Promotion\2026-12-24_v62f_Hero\` | **VERIFIED** | 5+ | Yes | Post-promotion `lumiCharacter.ts` (`E4205AC1...`), `PHASE10_PROMOTION_REPORT.md`, `CURRENT_STATUS.md`, `PROJECT_HANDOVER.md`, `CHECKPOINT_SHA256_MANIFEST.txt`. |
 
 ### Additional Preserved Checkpoints
 - `PrePhase84_Checkpoint\2026-12-23_PrePhase84\` (1 file: pre-Phase 8.4 `LumiMeshyV62Model.tsx`)
@@ -134,17 +144,14 @@ Character selection is centralized in [lumiCharacter.ts](file:///d:/DLUMI%20Inte
 | Phase 9 `v6.2f` camera angles (`90°`, `135°`, `180°`, `225°`, `270°` Blender + `~83°`, `~146°`, `~178°`, `~240°` live) | **PASS** — smooth rounded arch & rump, grounded base, tail root attached |
 | Phase 9 `v6.2f` interaction regression (Left Paw Tap, Right Paw Tap, Nose Boop, Tail Swish) | **PASS** — all 4 fired cleanly, `0` console errors |
 | Phase 9.1 `LumiGroundShadow` (desktop `0°`, `~90°`, `~145°`, `~180°`, `~240°` + mobile `390×844` `0°` & `~180°`) | **PASS** — detached orb/halo smudges eliminated, crisp grounded shadow under paws/rump/tail, `0` console errors |
-| Default route `/` stays on `meshy-v62e` | **PASS** (`[data-lumi-engine]="meshy-v62e"`) |
-| Port `5174` HTTP server check | **PASS** (`GET /?character=meshy-v62f` → `200`, `HEAD /models/lumi-meshy-v62f.glb` → `200`, `868,084` bytes) |
+| Phase 10 default promotion (`tsc -b` + `vite build` + port `5174` HTTP + manual user browser inspection) | **PASS** — `index-D4180g8F.js` (`172.41 kB` / `57.35 kB` gz), `/` serves `meshy-v62f`, `/?character=meshy-v62e` preserved, user approved |
 
 ### NOT Performed / Pending
 | Check | Reason / Status |
 |---|---|
-| Visual in-browser inspection specifically on **port `5174`** | Integrated webview browser reported *"no active webview browser windows connected to Language Server"*. (All live visual QA above was performed on identical code served earlier on port `5173`.) |
-| Full re-test of all 14 zones & all 5 moods specifically on `v6.2f` post-Phase 9.1 | Phase 9.1 only changed `LumiGroundShadow` in `LumiController.tsx`; spot-checked default `/` and `v6.2f` angles, did not re-run full 14-zone matrix. |
-| User visual approval of `v6.2f` on `http://127.0.0.1:5174/?character=meshy-v62f` | **Awaiting user decision.** |
-| Production promotion of `v6.2f` | **NOT performed** (requires explicit approval). |
-| Git initialization / commit / push / deployment | **NOT performed** (no `.git` repo; local only). |
+| Automated webview browser check post-Phase 10 edit on port `5174` | No active webview browser window connected to Language Server; user manually inspected both `v6.2f` and `v6.2e` and approved promotion. |
+| Full re-test of all 14 zones & all 5 moods specifically on `v6.2f` post-Phase 9.1 | Not re-run after `LumiGroundShadow` change. |
+| Production hosting deployment | **NOT performed** (private GitHub repo only; local build verified). |
 
 ---
 
@@ -154,4 +161,4 @@ Character selection is centralized in [lumiCharacter.ts](file:///d:/DLUMI%20Inte
 3. **Subtle tubular tail root in direct `180°` rear view:** Tail emerges cleanly with zero floating/clipping, reading slightly cylindrical close up at the low coccyx seam.
 4. **Right paw angle perspective:** On a strictly straight-on desktop front view, the viewer-right paw lift reads slightly subtler than the viewer-left lift due to natural model yaw/shadow angle; both read clearly in 3/4 and mobile views.
 5. **Static AO footprint for fallback:** `LumiGroundShadow` is calibrated to the Meshy `v6.2e`/`v6.2f` ground footprint; if the rare `procedural-v21` fallback activates, the shadow remains centered beneath the character without dynamic light-direction projection.
-6. **Open Decision:** Whether to promote `lumi-meshy-v62f.glb` (`DEFAULT_LUMI_CHARACTER = 'meshy-v62f'`) after reviewing `http://127.0.0.1:5174/?character=meshy-v62f`, or keep `meshy-v62e`.
+6. **Resolved (Phase 10):** `lumi-meshy-v62f.glb` is now promoted as the official default Hero (`DEFAULT_LUMI_CHARACTER = 'meshy-v62f'`), with `lumi-meshy-v62e.glb` preserved for instant rollback via `/?character=meshy-v62e`.
